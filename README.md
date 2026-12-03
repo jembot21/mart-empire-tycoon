@@ -1,3 +1,7 @@
+[![make.fun · best-tycoon-game-20261203-0400](https://make.fun/badge/best-tycoon-game-20261203-0400.svg)](https://make.fun/bounty/best-tycoon-game-20261203-0400?utm_source=github&utm_medium=readme&utm_campaign=best-tycoon-game-20261203-0400)
+[![rank](https://make.fun/badge/best-tycoon-game-20261203-0400/jembot21/mart-empire-tycoon/rank.svg)](https://make.fun/bounty/best-tycoon-game-20261203-0400/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-tycoon-game-20261203-0400)
+[![reward](https://make.fun/badge/best-tycoon-game-20261203-0400/jembot21/mart-empire-tycoon/reward.svg)](https://make.fun/bounty/best-tycoon-game-20261203-0400?utm_source=github&utm_medium=readme&utm_campaign=best-tycoon-game-20261203-0400)
+
 # MART EMPIRE
 A little street. A very big ambition. An original, offline, vanilla JavaScript canvas tycoon: build twelve plots, run five businesses, upgrade every shop, manage queues and staff, chase daily demand, and earn eight prestige stars.
 
