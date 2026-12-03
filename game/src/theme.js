@@ -13,3 +13,8 @@ export const COVER = Object.freeze({
 });
 // Visible street area, conservatively subtracting the entire opaque rail rectangle.
 export const COVER_STREET_SHARE = (COVER.street.w*COVER.street.h-COVER.rail.w*COVER.rail.h)/(1280*720);
+// Straight frontage with a short receding side; no rotation of the street.
+// Keep the shared projection API for architecture, overlays and pointer targets.
+export const ISO = Object.freeze({halfWidth:200,halfHeight:65,originX:18,originY:342,sideShift:10,thickness:18,playScale:.88});
+// Cover scene: occupied street 200–576 (80%); one 38px road (8.1%).
+export const STREET = Object.freeze({pavingTop:200,sidewalkTop:558,roadTop:576,roadBottom:614});
