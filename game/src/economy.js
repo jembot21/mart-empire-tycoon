@@ -2,7 +2,7 @@
 import {DAY_SECONDS,TYPES,PRICE,LEVEL_MULT} from './config.js';
 import {createPlots} from './buildings.js';
 import {wages,serviceSeconds} from './staff.js';
-export function createEconomy(seed){let best=0;try{best=Number(localStorage.getItem('mart-empire.best'))||0;}catch{}return {seed,screen:'title',money:500,displayMoney:500,day:1,time:0,speed:1,paused:false,stars:0,total:0,best,price:1,demand:(seed+1)%5,staff:0,plots:createPlots(),customers:[],popups:[],spawnTimer:0,revenues:[0,0,0,0,0],missed:[0,0,0,0,0],missedRevenue:[0,0,0,0,0],selected:0,menu:false,notice:'Start with a Kiosk or Bakery. Click an empty plot.',ledger:null,cover:false};}
+export function createEconomy(seed){let best=0;try{best=Number(localStorage.getItem('mart-empire.best'))||0;}catch{}return {seed,screen:'title',money:500,displayMoney:500,day:1,time:0,speed:1,paused:false,stars:0,total:0,best,price:1,demand:(seed+1)%5,staff:0,plots:createPlots(),customers:[],popups:[],spawnTimer:0,revenues:[0,0,0,0,0],missed:[0,0,0,0,0],missedRevenue:[0,0,0,0,0],selected:0,menu:false,notice:'Start with Penny Post or Amber Oven. Click an empty plot.',ledger:null,cover:false};}
 export function dailyRate(s){if(s.stagedRate!==undefined)return s.stagedRate;const shops=s.plots.filter(p=>p.type>=0);if(!shops.length)return 0;const arrivals=(1+shops.length*.16)/1.65*PRICE[s.price].volume/shops.length;return Math.round(shops.reduce((sum,p)=>sum+Math.min(arrivals,1/serviceSeconds(s,p))*DAY_SECONDS*saleValue(s,p),0));}
 export function saleValue(s,p){return Math.round(TYPES[p.type].ticket*LEVEL_MULT[p.level]*PRICE[s.price].margin*(p.type===s.demand?2:1)*(1+s.stars*.1));}
 export function missedSale(s,p){s.missed[p.type]++;s.missedRevenue[p.type]+=saleValue(s,p);}
