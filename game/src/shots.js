@@ -5,9 +5,14 @@ import {saleValue} from './economy.js';
 export function stageShot(s,name){const rng=randomSeed(s.seed);s.screen=name==='title'?'title':name==='profit'?'profit':'play';if(name==='title')return;s.cover=name==='cover';s.day=name==='play'?12:47;s.money=name==='play'?2860:1284560;s.displayMoney=s.money;s.total=name==='play'?18640:2847300;s.stars=name==='play'?0:8;s.staff=name==='play'?2:6;s.time=26.8;if(name==='cover')s.stagedRate=96400;else if(name==='profit')s.stagedRate=435;s.demand=1;s.best=name==='play'?2160:78320;s.menu=name==='play';s.selected=name==='play'?1:7;
 const mix=[0,1,2,4,3,2,1,3,4,0,3,4];s.plots.forEach((p,i)=>{if(name==='play'&&i>=7)return;p.type=mix[i];p.level=name==='play'?1+i%2:([2,3,3,3,3,2,3,2,3,3,3,3][i]);});if(name==='play'){const p=s.plots[s.selected];p.soldToday=4;p.earnedToday=saleValue(s,p)*p.soldToday;s.revenues[p.type]=p.earnedToday;}
 s.cashierLabels=name==='cover'?[1,4,6,8]:name==='play'?[1]:[];
-if(name==='cover'){const earned=[132000,185000,205000,280000,412600,205000,230000,310000,280000,145000,235000,227700];s.plots.forEach((p,i)=>p.earned=earned[i]);}
+if(name==='cover'){const earned=[132000,185000,205000,280000,412600,205000,230000,310000,280000,145000,235000,227700];s.plots.forEach((p,i)=>p.earned=earned[i]);
+// Whole completed purchases at the real level/price/prestige/event values.
+// Keep the cover's existing $96,400 HUD, now reconciled to its shop receipts.
+const sold=[28,46,60,6,6,26,46,1,6,50,7,6];s.revenues.fill(0);s.coverEventBonus=0;
+s.plots.forEach((p,i)=>{p.soldToday=sold[i];p.earnedToday=saleValue(s,p)*p.soldToday;s.revenues[p.type]+=p.earnedToday;if(p.type===s.demand)s.coverEventBonus+=(saleValue(s,p)-saleValue({...s,demand:-1},p))*p.soldToday;});
+s.stagedRate=s.revenues.reduce((a,b)=>a+b,0);}
 stageCrowd(s,rng,name==='play'?30:name==='cover'?90:60);
-const queues=name==='cover'?[[2,5],[7,3],[11,4]]:name==='play'?[[1,3]]:[];
+const queues=name==='cover'?[[1,5],[6,5],[2,5],[7,3],[11,4]]:name==='play'?[[1,3]]:[];
 const queueCustomers=[];
 for(const [id,count] of queues){const p=s.plots[id];p.queue=[];for(let n=0;n<count;n++){const c=s.customers.pop();if(!c)break;c.target=id;c.phase='queue';c.x=p.x+105+n*14;c.y=p.y+117;c.wait=0;c.service=0;p.queue.push(c);queueCustomers.push(c);}}
 s.customers.push(...queueCustomers);

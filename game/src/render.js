@@ -76,6 +76,13 @@ export function drawBuilding(c,p,s={}){
   front(c,u+.035,v+d,h-31,()=>{for(let i=0;i<3;i++){const x=i*(faceW-12)/3;box(c,x,0,(faceW-24)/3,21,LOOK.lamp,1,t.dark);line(c,x+9,0,x+9,21,'#a98151',1);} });
   front(c,u,v+d,h-9,()=>{box(c,0,-7,faceW,15,t.dark,1,'#c8ab67');text(c,t.sign,faceW/2,.5,p.type===0?10:11,C.paper,800,'center');});
   awning(c,u-.025,v+d,w+.05,h-18,t.roof);
+  if(s.cover){
+    // The event is binary in the real economy; the other markers show queue pressure.
+    const hot=p.type===s.demand,steady=p.queue.length>=3,marker=project(u+w/2,v+d,h+9);
+    if(tile.v===0)marker.x=Math.min(marker.x,1051); // Clear the unchanged right-hand rail.
+    box(c,marker.x-34,marker.y-7,68,14,hot?C.red:C.ink,4,hot?C.gold:'#a4b7a0');
+    text(c,hot?'▲▲ HOT':steady?'▲ STEADY':'▼ SLOW',marker.x,marker.y,9,hot?C.gold:C.paper,900,'center');
+  }
   front(c,u+.015,v+d,13,()=>{box(c,0,-5,faceW-3,12,C.ink,1);text(c,'EARNED '+dollars(s.cover?p.earned:(p.earnedToday||0)),(faceW-3)/2,1,8,C.gold,800,'center');});
   const cashier=project(u+w-.08,v+d+.035);drawPerson(c,cashier.x,cashier.y,t.dark,'#edbb8c',0,true,null,.58);
   if(s.cashierLabels?.includes(p.id)){const cp=project(u+.30,v+d+.18);box(c,cp.x-35,cp.y-4,70,10,C.ink,2);text(c,'CASHIER: '+cashierName(p.id),cp.x,cp.y+1,6.8,C.paper,800,'center');}
@@ -120,7 +127,13 @@ function drawStreet(c,s){
   dusk(c,0,145,1280,s.cover?469:411);ellipse(c,941,189,24,24,'#ffd79b65');
   c.save();if(!s.cover){c.translate(24,145);c.scale(ISO.playScale,ISO.playScale);c.translate(0,-145);}
   drawIsland(c,s);
-  const people=s.customers.map(a=>({...customerTile(a,s.plots),person:a})).filter(a=>{const p=project(a.u,a.v);return p.x>34&&p.x<1236;});
+  const people=s.customers.map(a=>{
+    const p=s.plots[a.target];
+    // Cover-only spacing keeps all five existing customer sprites distinct.
+    // Live simulation and its shared coordinate adapter stay untouched.
+    if(s.cover&&a.phase==='queue'&&p.type===s.demand){const tile=plotTile(p),n=p.queue.indexOf(a);return {u:tile.u+.24+n*.105,v:tile.v+.88+n*.025,person:a};}
+    return {...customerTile(a,s.plots),person:a};
+  }).filter(a=>{const p=project(a.u,a.v);return p.x>34&&p.x<1236;});
   drawShadows(c,s,people);
   // Prisms sort at their nearest ground corner, people at their feet. Sorting
   // prisms at their rear corner lets pedestrians behind them paint over roofs.
@@ -138,7 +151,9 @@ function drawStreet(c,s){
       const rowTop=screenPoint(project(0,tile.v?1.1:-2.1),s.cover).y;
       const top=p.type<0?base.y-35*scale:Math.max(roofTop,rowTop);
       s.hitAreas.push({id:'plot'+p.id,x:base.x-69*scale,y:top,w:138*scale,h:base.y+35*scale-top});
-    }else if(a.kind==='person'){const p=project(a.u,a.v),b=a.person;drawPerson(c,p.x,p.y,b.color,b.skin,b.stride,false,b.bag,.76);}
+    }else if(a.kind==='person'){const p=project(a.u,a.v),b=a.person;drawPerson(c,p.x,p.y,b.color,b.skin,b.stride,false,b.bag,.76);
+      if(s.cover&&b.phase==='queue'&&s.plots[b.target].type===s.demand){ellipse(c,p.x,p.y-35,4.5,5,C.gold);text(c,'$',p.x,p.y-35,7,C.ink,900,'center');}
+    }
     else if(a.kind==='tree')tree(c,a.u,a.v);else if(a.kind==='bollard')bollard(c,a.u,a.v);else if(a.kind==='bench')bench(c,a.u,a.v);else if(a.kind==='stall')marketStall(c,a.u,a.v);else if(a.kind==='cart')handcart(c,a.u,a.v);else if(a.kind==='fountain')fountain(c,a.u,a.v);else lamp(c,a.u,a.v);
   }
   // Queue cards sit at each front corner, above people and decorative foliage.
